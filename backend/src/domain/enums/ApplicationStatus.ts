@@ -1,0 +1,7 @@
+export enum ApplicationStatus {
+  DRAFT = "DRAFT",
+  SUBMITTED = "SUBMITTED",
+  AI_REVIEWED = "AI_REVIEWED",
+  APPROVED = "APPROVED",
+  REJECTED = "REJECTED",
+}

@@ -1,0 +1,1 @@
+export const ResponseMessages = { SUCCESS: 'Success', NOT_FOUND: 'Resource not found', INVALID_INPUT: 'Invalid input', INTERNAL_ERROR: 'Internal server error', INVALID_TRANSITION: 'Invalid application status transition', INVALID_CREDENTIALS: 'Invalid credentials' } as const;
