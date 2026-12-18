@@ -1,6 +1,6 @@
-import { EmailVerification } from '../../domain/entities/EmailVerification';
-export interface EmailVerificationPersistence { email: string; otpHash: string; expiresAt: Date; }
+import type { IEmailVerification } from '@/infrastructure/database/models/EmailVerificationModel';
+import { EmailVerification } from '@/domain/entities/EmailVerification';
 export class EmailVerificationMapper {
-    static toDomain(id: string, data: EmailVerificationPersistence): EmailVerification { return new EmailVerification(id, data.email, data.otpHash, data.expiresAt); }
-    static toPersistence(entity: EmailVerification): EmailVerificationPersistence { return { email: entity.email, otpHash: entity.otpHash, expiresAt: entity.expiresAt }; }
+    static toEntity(data: IEmailVerification): EmailVerification { return new EmailVerification(String(data._id), data.email, data.otpHash, data.expiresAt); }
+    static toDocument(entity: EmailVerification): Partial<IEmailVerification> { return { email: entity.getEmail(), otpHash: entity.getOtpHash(), expiresAt: entity.getExpiresAt() }; }
 }

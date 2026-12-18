@@ -1,9 +1,19 @@
 import { Router } from 'express';
-import { ApiResponse } from '../../shared/responses/ApiResponse';
-import { HttpStatus } from '../../shared/constants/HttpStatus';
-import { ResponseMessages } from '../../shared/constants/ResponseMessages';
-export const router = Router();
-router.get('/health', (_req, res) => { res.status(HttpStatus.OK).json(new ApiResponse(true, ResponseMessages.SUCCESS)); });
+import { ApiRoutes } from '@/shared/constants/ApiRoutes';
 
-import { reviewerRouter } from './reviewerRoutes';
-router.use('/reviewer', reviewerRouter);
+import applicationRoutes from './applicationRoutes';
+import draftRoutes from './draftRoutes';
+import reviewerRoutes from './reviewerRoutes';
+
+import { sendSuccess } from '@/shared/responses/ApiResponse';
+import { HttpStatus } from '@/shared/constants/HttpStatus';
+import { ResponseMessages } from '@/shared/constants/ResponseMessages';
+
+const router = Router();
+router.get(ApiRoutes.HEALTH, (_req, res) => { sendSuccess(res, HttpStatus.OK, ResponseMessages.SUCCESS); });
+
+router.use(ApiRoutes.APPLICATION.BASE, applicationRoutes);
+router.use(ApiRoutes.DRAFT.BASE, draftRoutes);
+router.use(ApiRoutes.REVIEWER.BASE, reviewerRoutes);
+
+export default router;

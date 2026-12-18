@@ -1,0 +1,13 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Application } from '@/domain/entities/Application';
+import { ApplicationStatus } from '@/domain/enums/ApplicationStatus';
+import { AIReviewMode } from '@/domain/enums/AIReviewMode';
+import { MockAIReviewService } from '@/infrastructure/services/MockAIReviewService';
+import { ReviewApplicationUseCase } from '@/application/usecases/ai/ReviewApplicationUseCase';
+import { IApplicationRepository } from '@/domain/repositories/IApplicationRepository';
+import { IAIReviewRepository } from '@/domain/repositories/IAIReviewRepository';
+import { IDocumentStorageService } from '@/application/interfaces/services/IDocumentStorageService';
+const make = () => new Application('id', 'Business', '123', new Date('2030-01-01'), 'Owner', 'owner@example.com', 'doc', ApplicationStatus.DRAFT, null);
+test('draft cannot be approved directly and final decisions cannot be changed', () => { const a = make(); assert.throws(() => a.transitionTo(ApplicationStatus.APPROVED)); a.transitionTo(ApplicationStatus.SUBMITTED); a.transitionTo(ApplicationStatus.AI_REVIEWED); a.transitionTo(ApplicationStatus.APPROVED); assert.throws(() => a.transitionTo(ApplicationStatus.REJECTED)); });
+test('quota exhaustion uses mock without calling external AI', async () => { const a = make(); a.transitionTo(ApplicationStatus.SUBMITTED); const repo = { findById: async () => a } as unknown as IApplicationRepository; const reviews = { save: async (value: unknown) => value } as unknown as IAIReviewRepository; const storage = { download: async () => Buffer.from('test'), mimeType: async () => 'application/pdf' } as unknown as IDocumentStorageService; let called = false; const real = { review: async () => { called = true; throw new Error('Unexpected call'); } }; const usecase = new ReviewApplicationUseCase(repo, reviews, real, new MockAIReviewService(), { reserveUsage: async () => false }, storage); const result = await usecase.execute({ id: 'id' }); assert.equal(result.mode, AIReviewMode.MOCK); assert.equal(called, false); assert.equal(a.getStatus(), ApplicationStatus.SUBMITTED); });

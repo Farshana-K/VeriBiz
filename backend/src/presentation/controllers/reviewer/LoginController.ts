@@ -1,8 +1,40 @@
-import { Request, Response } from 'express';
-import { ILoginUseCase } from '../../../application/interfaces/reviewer/ILoginUseCase';
-import { loginSchema } from '../../schemas/reviewer/loginSchema';
-import { AppError } from '../../../shared/errors/AppError';
-import { HttpStatus } from '../../../shared/constants/HttpStatus';
-import { ResponseMessages } from '../../../shared/constants/ResponseMessages';
-import { ApiResponse } from '../../../shared/responses/ApiResponse';
-export class LoginController { constructor(private readonly _loginUseCase: ILoginUseCase) {} async handle(req: Request, res: Response): Promise<void> { const parsed = loginSchema.safeParse(req.body); if (!parsed.success) throw new AppError(ResponseMessages.INVALID_INPUT, HttpStatus.BAD_REQUEST); const result = await this._loginUseCase.execute(parsed.data); res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 900000 }); res.status(HttpStatus.OK).json(new ApiResponse(true, ResponseMessages.SUCCESS, { reviewerId: result.reviewerId })); } }
+import { Request, Response, NextFunction } from 'express';
+import { cookieOptions } from '@/shared/constants/CookieOptions';
+import { ILoginUseCase } from '@/application/interfaces/reviewer/ILoginUseCase';
+import { IRefreshTokenUseCase } from '@/application/interfaces/reviewer/IRefreshTokenUseCase';
+import { ILogoutUseCase } from '@/application/interfaces/reviewer/ILogoutUseCase';
+import { loginSchema } from '@/presentation/schemas/reviewer/loginSchema';
+import { HttpStatus } from '@/shared/constants/HttpStatus';
+import { ResponseMessages } from '@/shared/constants/ResponseMessages';
+import { sendSuccess } from '@/shared/responses/ApiResponse';
+import { z } from 'zod';
+const refreshCookieSchema = z.string().max(4096).optional();
+export class LoginController {
+    constructor(private readonly _loginUseCase: ILoginUseCase, private readonly _refreshUseCase: IRefreshTokenUseCase, private readonly _logoutUseCase: ILogoutUseCase) {}
+    private setTokens(res: Response, result: { accessToken: string; refreshToken: string }): void {
+        res.cookie('accessToken', result.accessToken, { ...cookieOptions(), maxAge: 900000 });
+        res.cookie('refreshToken', result.refreshToken, { ...cookieOptions(), maxAge: 604800000 });
+    }
+    logout = async (req: Request, res: Response, next: NextFunction): Promise<Response | void> => {
+        try {
+            await this._logoutUseCase.execute({ refreshToken: refreshCookieSchema.parse(req.cookies?.refreshToken) });
+            res.clearCookie('accessToken', cookieOptions());
+            res.clearCookie('refreshToken', cookieOptions());
+            return sendSuccess(res, HttpStatus.OK, ResponseMessages.SUCCESS);
+        } catch (error) { next(error); }
+    };
+    refresh = async (req: Request, res: Response, next: NextFunction): Promise<Response | void> => {
+        try {
+            const result = await this._refreshUseCase.execute({ refreshToken: refreshCookieSchema.parse(req.cookies?.refreshToken) });
+            this.setTokens(res, result);
+            return sendSuccess(res, HttpStatus.OK, ResponseMessages.SUCCESS, { reviewerId: result.reviewerId });
+        } catch (error) { next(error); }
+    };
+    handle = async (req: Request, res: Response, next: NextFunction): Promise<Response | void> => {
+        try {
+            const result = await this._loginUseCase.execute(loginSchema.parse(req.body));
+            this.setTokens(res, result);
+            return sendSuccess(res, HttpStatus.OK, ResponseMessages.SUCCESS, { reviewerId: result.reviewerId });
+        } catch (error) { next(error); }
+    };
+}

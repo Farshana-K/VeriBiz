@@ -1,4 +1,1 @@
-export enum AIReviewMode {
-  REAL = "REAL",
-  MOCK = "MOCK",
-}
+export enum AIReviewMode { REAL = 'REAL', MOCK = 'MOCK' }

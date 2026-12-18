@@ -1,1 +1,17 @@
-export const ResponseMessages = { SUCCESS: 'Success', NOT_FOUND: 'Resource not found', INVALID_INPUT: 'Invalid input', INTERNAL_ERROR: 'Internal server error', INVALID_TRANSITION: 'Invalid application status transition', INVALID_CREDENTIALS: 'Invalid credentials' } as const;
+export const ResponseMessages = {
+  INVALID_DRAFT_TOKEN: "Invalid or expired draft link",
+  EMAIL_CHANGE_FORBIDDEN: "Draft email cannot be changed",
+  DOCUMENT_REQUIRED: "Registration document required",
+  INVALID_OTP: "Invalid or expired recovery code",
+  REASON_REQUIRED: "Rejection reason required",
+  INVALID_DOCUMENT: "Upload a valid PDF, JPG or PNG up to 10 MB",
+  RATE_LIMIT: "Too many requests. Try again later.",
+  UNAUTHORIZED: "Unauthorized",
+  ACCESS_TOKEN_EXPIRED: "Access token expired",
+  SUCCESS: "Success",
+  NOT_FOUND: "Resource not found",
+  INVALID_INPUT: "Invalid input",
+  INTERNAL_ERROR: "Internal server error",
+  INVALID_TRANSITION: "Invalid application status transition",
+  INVALID_CREDENTIALS: "Invalid credentials",
+} as const;

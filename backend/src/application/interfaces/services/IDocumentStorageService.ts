@@ -1,1 +1,1 @@
-export interface IDocumentStorageService { upload(name: string, content: Buffer, mimeType: string): Promise<string>; download(id: string): Promise<Buffer>; }
+export interface IDocumentStorageService { upload(name: string, content: Buffer, mimeType: string): Promise<string>; download(id: string): Promise<Buffer>; mimeType(id: string): Promise<string>; delete(id: string): Promise<void>; }

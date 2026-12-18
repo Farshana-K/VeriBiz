@@ -1,6 +1,6 @@
-import { DraftResumeToken } from '../../domain/entities/DraftResumeToken';
-export interface DraftResumeTokenPersistence { applicationId: string; tokenHash: string; expiresAt: Date; }
+import type { IDraftResumeToken } from '@/infrastructure/database/models/DraftResumeTokenModel';
+import { DraftResumeToken } from '@/domain/entities/DraftResumeToken';
 export class DraftResumeTokenMapper {
-    static toDomain(id: string, data: DraftResumeTokenPersistence): DraftResumeToken { return new DraftResumeToken(id, data.applicationId, data.tokenHash, data.expiresAt); }
-    static toPersistence(entity: DraftResumeToken): DraftResumeTokenPersistence { return { applicationId: entity.applicationId, tokenHash: entity.tokenHash, expiresAt: entity.expiresAt }; }
+    static toEntity(data: IDraftResumeToken): DraftResumeToken { return new DraftResumeToken(String(data._id), data.applicationId, data.tokenHash, data.expiresAt); }
+    static toDocument(entity: DraftResumeToken): Partial<IDraftResumeToken> { return { applicationId: entity.getApplicationId(), tokenHash: entity.getTokenHash(), expiresAt: entity.getExpiresAt() }; }
 }

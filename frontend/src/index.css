@@ -1,5 +1,59 @@
+/* Tailwind v4: replace your main CSS file (e.g. src/index.css) with this.
+   The font @import must stay above @import "tailwindcss". */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap');
 @import "tailwindcss";
-@theme { --color-brand-700: #0f766e; --color-brand-800: #115e59; }
-body { margin: 0; background: #f5f8f8; color: #173338; font-family: Inter, system-ui, sans-serif; }
-button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .55; }
-@layer components { .panel { @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm; } .field { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 focus:outline-2 focus:outline-teal-600; } .primary { @apply rounded-lg bg-teal-700 px-4 py-2.5 font-semibold text-white hover:bg-teal-800; } .secondary { @apply rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50; } }
+
+@theme {
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Public Sans', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-[#F3F6F5] text-[#12302F] antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-hidden ring-2 ring-teal-600 ring-offset-2;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(18,48,47,0.05),0_8px_24px_-12px_rgba(18,48,47,0.12)] sm:p-8;
+  }
+
+  .field {
+    @apply mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 transition placeholder:text-slate-400;
+    @apply hover:border-slate-400 focus:border-teal-600 focus:outline-hidden focus:ring-4 focus:ring-teal-600/15;
+    @apply disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+  }
+
+  .primary,
+  .secondary,
+  .danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .primary {
+    @apply bg-teal-700 text-white shadow-sm hover:bg-teal-800 active:translate-y-px;
+  }
+  .secondary {
+    @apply border border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50;
+  }
+  .danger {
+    @apply border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  }
+
+  .section-title {
+    @apply text-lg font-bold text-slate-900;
+  }
+}

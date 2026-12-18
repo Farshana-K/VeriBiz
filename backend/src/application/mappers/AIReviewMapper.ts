@@ -1,7 +1,7 @@
-import { AIReviewMode } from '../../domain/enums/AIReviewMode';
-import { AIReview } from '../../domain/entities/AIReview';
-export interface AIReviewPersistence { applicationId: string; mode: AIReviewMode; summary: string; findings: string[]; verified: boolean; }
+import type { IAIReview } from '@/infrastructure/database/models/AIReviewModel';
+import { AIReviewMode } from '@/domain/enums/AIReviewMode';
+import { AIReview } from '@/domain/entities/AIReview';
 export class AIReviewMapper {
-    static toDomain(id: string, data: AIReviewPersistence): AIReview { return new AIReview(id, data.applicationId, data.mode, data.summary, data.findings, data.verified); }
-    static toPersistence(entity: AIReview): AIReviewPersistence { return { applicationId: entity.applicationId, mode: entity.mode, summary: entity.summary, findings: entity.findings, verified: entity.verified }; }
+    static toEntity(data: IAIReview): AIReview { return new AIReview(String(data._id), data.applicationId, data.mode, data.summary, data.findings, data.verified); }
+    static toDocument(entity: AIReview): Partial<IAIReview> { return { applicationId: entity.getApplicationId(), mode: entity.getMode(), summary: entity.getSummary(), findings: entity.getFindings(), verified: entity.getVerified() }; }
 }
