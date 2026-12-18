@@ -8,18 +8,26 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Feedback } from '../../components/common/Feedback';
 import { errorMessage } from '../../lib/api';
 
-const statuses = ['', 'DRAFT', 'SUBMITTED', 'AI_REVIEWED', 'APPROVED', 'REJECTED'];
+const PAGE_SIZE = 10;
+const statuses = ['', 'SUBMITTED', 'AI_REVIEWED', 'APPROVED', 'REJECTED'];
 
 export default function DashboardPage() {
   const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
   const [logoutError, setLogoutError] = useState('');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { items, loading, error } = useAppSelector((s) => s.applications);
+  const { items, loading, error, pagination } = useAppSelector((s) => s.applications);
 
   useEffect(() => {
-    void dispatch(fetchApplications(status));
-  }, [dispatch, status]);
+    void dispatch(fetchApplications({ status, page, limit: PAGE_SIZE }));
+  }, [dispatch, status, page]);
+
+  useEffect(() => {
+    if (!loading && !error && pagination.currentPage === page && page > Math.max(1, pagination.totalPages)) {
+      setPage(Math.max(1, pagination.totalPages));
+    }
+  }, [loading, error, pagination, page]);
 
   return (
     <section className="space-y-6">
@@ -50,7 +58,7 @@ export default function DashboardPage() {
           <button
             key={s}
             aria-pressed={status === s}
-            onClick={() => setStatus(s)}
+            onClick={() => { setStatus(s); setPage(1); }}
             className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
               status === s
                 ? 'border-teal-700 bg-teal-700 text-white'
@@ -106,6 +114,16 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+      {!loading && !error && pagination.totalCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3" aria-label="Application pagination">
+          <p className="text-sm text-slate-600">Showing {(pagination.currentPage - 1) * pagination.limit + 1}–{Math.min(pagination.currentPage * pagination.limit, pagination.totalCount)} of {pagination.totalCount} applications</p>
+          <div className="flex items-center gap-3">
+            <button type="button" className="secondary disabled:opacity-50" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</button>
+            <span className="text-sm font-semibold text-slate-700">Page {pagination.currentPage} of {pagination.totalPages}</span>
+            <button type="button" className="secondary disabled:opacity-50" disabled={page >= pagination.totalPages} onClick={() => setPage(p => p + 1)}>Next</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

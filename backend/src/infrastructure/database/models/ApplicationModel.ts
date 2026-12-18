@@ -26,4 +26,6 @@ const ApplicationSchema: Schema<IApplication> = new Schema<IApplication>({
     status: { type: String, required: true, enum: Object.values(ApplicationStatus) },
     decisionReason: { type: String, required: false, default: null }
 }, { timestamps: true });
+ApplicationSchema.index({ createdAt: -1, _id: -1 });
+ApplicationSchema.index({ status: 1, createdAt: -1, _id: -1 });
 export const ApplicationModel: Model<IApplication> = mongoose.model<IApplication>('Application', ApplicationSchema);

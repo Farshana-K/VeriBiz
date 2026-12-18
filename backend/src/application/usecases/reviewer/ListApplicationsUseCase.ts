@@ -3,11 +3,7 @@ import {
   ListApplicationsInputDTO,
   ListApplicationsOutputDTO,
 } from "@/application/dtos/reviewer/ListApplicationsDTO";
-import { AppError } from "@/shared/errors/AppError";
-import { HttpStatus } from "@/shared/constants/HttpStatus";
-import { ResponseMessages } from "@/shared/constants/ResponseMessages";
 import { IApplicationRepository } from "@/domain/repositories/IApplicationRepository";
-import { ApplicationStatus } from "@/domain/enums/ApplicationStatus";
 import { ApplicationOutputMapper } from "@/application/mappers/ApplicationOutputMapper";
 
 export class ListApplicationsUseCase implements IListApplicationsUseCase {
@@ -15,8 +11,11 @@ export class ListApplicationsUseCase implements IListApplicationsUseCase {
   async execute(
     input: ListApplicationsInputDTO,
   ): Promise<ListApplicationsOutputDTO> {
-    return (await this._applicationRepo.list(input.status))
-      .filter((a) => a.getStatus() !== ApplicationStatus.DRAFT)
-      .map((a) => ApplicationOutputMapper.toDTO(a));
+    const { page, limit, status } = input;
+    const { applications, totalCount } = await this._applicationRepo.list(page, limit, status);
+    return {
+      applications: applications.map(a => ApplicationOutputMapper.toDTO(a)),
+      pagination: { currentPage: page, limit, totalCount, totalPages: Math.ceil(totalCount / limit) }
+    };
   }
 }
